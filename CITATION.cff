@@ -1,0 +1,16 @@
+abstract: No description provided.
+authors:
+- affiliation: Netherlands Cancer Institute
+  family-names: Max Trauernicht
+- affiliation: Netherlands Cancer Institute
+  family-names: "Vin\xEDcius H. Franceschini-Santos"
+cff-version: 1.2.0
+date-released: '2026-12-10'
+doi: 10.5281/zenodo.25059650
+license:
+- cc-by-4.0
+message: If you use this software, please cite it using the metadata from this file.
+repository-code: https://github.com/vansteensellab/TFomo/tree/v0.0.2
+title: 'TFomo: Interactive Motif Scanning for Sequence Exploration'
+type: software
+version: v0.0.2
