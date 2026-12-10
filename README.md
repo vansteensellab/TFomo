@@ -9,15 +9,6 @@ TFomo helps you explore transcription factor binding sites (TFBS) in DNA. It sca
 
 TFBS matches are computational predictions, not evidence that a factor binds in a cell. Biological context, chromatin accessibility, motif redundancy, and experimental validation all matter.
 
-## Run locally
-
-From this directory, start any static web server. For example:
-
-```sh
-python -m http.server 8000
-```
-
-Open <http://localhost:8000>. Opening `index.html` directly as a `file://` URL is not supported because the app loads the motif collection with `fetch`.
 
 ## Current prototype
 
@@ -32,9 +23,3 @@ Open <http://localhost:8000>. Opening `index.html` directly as a `file://` URL i
 Scores and p-values are validated against FIMO 5.1.0 (`npm test` compares all 1,737 hits at p ≤ 1e-3 on fixture sequences; regenerate with `node scripts/make-fimo-fixtures.mjs`, which needs `fimo` on the PATH). p-values are not corrected for multiple testing and no q-values are computed. Cite Grant, Bailey & Noble, *Bioinformatics* 2011, when using FIMO-derived statistics.
 
 The bundled motif file is `motifDB/JASPAR2026_CORE_vertebrates_non-redundant_pfms_meme.txt`. Confirm its release provenance, attribution, and redistribution terms before publishing the collection or deploying the app publicly.
-
-## Tests
-
-```sh
-npm test
-```
