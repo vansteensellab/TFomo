@@ -99,6 +99,54 @@ export function parseSequences(input) {
 
 export const DEFAULT_P_VALUE_THRESHOLD = 1e-4;
 
+export function groupDistinctSites(hits, sequenceLength) {
+  const groups = new Array(hits.length);
+  if (!hits.length) return { count: 0, groups };
+  const covered = new Uint32Array(sequenceLength);
+  const additionalSites = new Map();
+  const orderedHits = hits.map((hit, index) => ({ hit, index })).sort((a, b) =>
+    a.hit.pValue - b.hit.pValue || b.hit.score - a.hit.score || a.hit.start - b.hit.start ||
+    a.hit.end - b.hit.end || a.hit.motifId.localeCompare(b.hit.motifId) || a.hit.strand.localeCompare(b.hit.strand));
+  let count = 0;
+  for (const { hit, index } of orderedHits) {
+    const width = hit.end - hit.start + 1;
+    let overlap = 0;
+    for (let position = hit.start - 1; position < hit.end; position += 1) {
+      overlap += Number(covered[position] !== 0);
+      if (overlap * 5 > width) break;
+    }
+    if (overlap * 5 <= width) {
+      count += 1;
+      groups[index] = { site: count, counted: true };
+      for (let position = hit.start - 1; position < hit.end; position += 1) {
+        if (!covered[position]) covered[position] = count;
+        else {
+          if (!additionalSites.has(position)) additionalSites.set(position, []);
+          additionalSites.get(position).push(count);
+        }
+      }
+    } else {
+      const overlaps = new Map();
+      for (let position = hit.start - 1; position < hit.end; position += 1) {
+        if (!covered[position]) continue;
+        for (const site of [covered[position], ...(additionalSites.get(position) ?? [])]) {
+          overlaps.set(site, (overlaps.get(site) ?? 0) + 1);
+        }
+      }
+      let site = 0;
+      let largestOverlap = 0;
+      for (const [candidate, length] of overlaps) {
+        if (length > largestOverlap || (length === largestOverlap && candidate < site)) {
+          site = candidate;
+          largestOverlap = length;
+        }
+      }
+      groups[index] = { site, counted: false };
+    }
+  }
+  return { count, groups };
+}
+
 function reverseComplement(sequence) {
   let result = "";
   for (let i = sequence.length - 1; i >= 0; i -= 1) result += COMPLEMENT.get(sequence[i]);
@@ -169,6 +217,9 @@ export function scanSequences(records, collection, pThreshold = DEFAULT_P_VALUE_
 
   for (const record of sequences) {
     record.hits.sort((a, b) => a.start - b.start || a.pValue - b.pValue || a.motifId.localeCompare(b.motifId));
+    const distinctSites = groupDistinctSites(record.hits, record.sequence.length);
+    record.distinctSiteCount = distinctSites.count;
+    record.hits.forEach((hit, index) => { hit.distinctSite = distinctSites.groups[index]; });
     for (const hit of record.hits) {
       const significance = -Math.log10(hit.pValue);
       record.totalSignificance += significance;
@@ -181,6 +232,7 @@ export function scanSequences(records, collection, pThreshold = DEFAULT_P_VALUE_
 export const RANKING_CRITERIA = {
   fewest: (a, b) => a.hits.length - b.hits.length,
   most: (a, b) => b.hits.length - a.hits.length,
+  "most-distinct": (a, b) => b.distinctSiteCount - a.distinctSiteCount,
   "lowest-total": (a, b) => a.totalSignificance - b.totalSignificance,
   "highest-total": (a, b) => b.totalSignificance - a.totalSignificance,
   "weakest-best": (a, b) => a.bestSignificance - b.bestSignificance,
