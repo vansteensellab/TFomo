@@ -15,6 +15,7 @@ const allHitsCount = document.querySelector("#all-hits-count");
 const summaryStrip = document.querySelector("#summary-strip");
 const thresholdValue = document.querySelector("#threshold-value");
 const rankSelect = document.querySelector("#rank-by");
+const distinctRankingNote = document.querySelector("#distinct-ranking-note");
 const worker = new Worker(new URL("./scan-worker.js", import.meta.url), { type: "module" });
 let latestResults = null;
 let selectedIndex = null;
@@ -53,45 +54,72 @@ function renderDetail(record) {
     sequenceDetail.innerHTML = '<div class="empty-detail"><span>↙</span><p>Select a sequence to inspect its highest-scoring motif hits.</p></div>';
     return;
   }
-  const bestHits = [...record.hits].sort((a, b) => a.pValue - b.pValue || b.score - a.score).slice(0, 10);
-  const bars = bestHits.map((hit, index) => {
-  const seq = record.sequence;
-  const before = seq.slice(0, hit.start - 1);
-  const match = seq.slice(hit.start - 1, hit.end);
-  const after = seq.slice(hit.end);
-  return `
-    <div class="track-row" data-hit-index="${index}">
-      <div class="track-head">
-        <span class="track-label">${escapeHtml(hit.motifName)}</span>
-        <span class="track-position">${hit.start}–${hit.end} (${hit.strand})</span>
-      </div>
-      <div class="dna-line" title="${escapeHtml(hit.motifName)}: ${hit.start}–${hit.end}">${escapeHtml(before)}<mark class="dna-hit color-${index % 8}">${escapeHtml(match)}</mark>${escapeHtml(after)}</div>
-    </div>`;
-}).join("");
-const rows = bestHits.map((hit, index) => `
-    <tr class="hit-row" data-hit-index="${index}"><td>${escapeHtml(hit.motifId)}</td><td>${escapeHtml(hit.motifName)}</td><td class="consensus">${escapeHtml(hit.consensus)}</td><td>${hit.start}–${hit.end}</td><td>${hit.strand}</td><td>${formatScore(hit.score)}</td><td>${formatPValue(hit.pValue)}</td></tr>`).join("");
+  const bestHits = [...record.hits].sort((a, b) => a.pValue - b.pValue || b.score - a.score);
+  const showDistinct = rankSelect.value === "most-distinct";
   sequenceDetail.innerHTML = `
     <div class="detail-title"><div><h3>${escapeHtml(record.name)}</h3></div><span class="hit-pill">${record.hits.length} hits</span></div>
-    ${bestHits.length ? `<div class="track" role="img" aria-label="Locations of the top motif hits along the sequence">${bars}</div>
+    ${showDistinct && bestHits.length ? '<p class="site-legend">Same site number and color = overlapping hits. “Counted” marks the representative. Colors repeat after eight sites.</p>' : ""}
+    ${bestHits.length ? `<div class="track" role="region" aria-label="Motif hit locations along the sequence" tabindex="0"></div>
     <div class="top-hit-table"><div class="list-heading"><h4>Top motif hits</h4><span>By p-value</span></div>
-    <div class="table-wrap"><table><thead><tr><th>Motif ID</th><th>TF</th><th>Consensus</th><th>Position</th><th>Strand</th><th>Score</th><th>p-value</th></tr></thead><tbody>${rows}</tbody></table></div></div>`
+    <div class="table-wrap" role="region" aria-label="Motif hits" tabindex="0"><table><thead><tr>${showDistinct ? "<th>Site</th>" : ""}<th>Motif ID</th><th>TF</th><th>Consensus</th><th>Position</th><th>Strand</th><th>Score</th><th>p-value</th></tr></thead><tbody></tbody></table></div></div>`
       : '<div class="no-hits">No sites passed this p-value threshold.</div>'}`;
-    const track = sequenceDetail.querySelector(".track");
+  const track = sequenceDetail.querySelector(".track");
   if (track) {
-    const tableRows = sequenceDetail.querySelectorAll("tr.hit-row");
-    const trackRows = track.querySelectorAll(".track-row");
-    tableRows.forEach((tableRow) => {
-      tableRow.addEventListener("click", () => {
-        const wasActive = tableRow.classList.contains("active");
-        tableRows.forEach((row) => row.classList.remove("active"));
-        trackRows.forEach((row) => row.classList.remove("active"));
-        track.classList.toggle("has-focus", !wasActive);
-        if (!wasActive) {
-          tableRow.classList.add("active");
-          trackRows[Number(tableRow.dataset.hitIndex)].classList.add("active");
-        }
-      });
+    const tableWrap = sequenceDetail.querySelector(".table-wrap");
+    const tbody = tableWrap.querySelector("tbody");
+    const trackRowHeight = 60;
+    const tableRowHeight = 36;
+    let activeIndex = null;
+    let trackRange = "";
+    let tableRange = "";
+    const range = (container, rowHeight, minHeight) => {
+      const start = Math.max(0, Math.floor(container.scrollTop / rowHeight) - 5);
+      const end = Math.min(bestHits.length, Math.ceil((container.scrollTop + Math.max(container.clientHeight, minHeight)) / rowHeight) + 5);
+      return [start, end];
+    };
+    const renderTrack = (force = false) => {
+      const [start, end] = range(track, trackRowHeight, 380);
+      if (!force && trackRange === `${start}:${end}`) return;
+      trackRange = `${start}:${end}`;
+      const bars = bestHits.slice(start, end).map((hit, offset) => {
+        const index = start + offset;
+        const seq = record.sequence;
+        const color = showDistinct ? (hit.distinctSite.site - 1) % 8 : index % 8;
+        const siteLabel = showDistinct ? `Site ${hit.distinctSite.site} (${hit.distinctSite.counted ? "counted" : "overlap"})` : "";
+        return `<div class="track-row ${index === activeIndex ? "active" : ""}" data-hit-index="${index}">
+          <div class="track-head"><span class="track-label">${escapeHtml(hit.motifName)}</span>
+          <span class="track-position">${hit.start}–${hit.end} (${hit.strand})</span>${showDistinct ? `<span class="site-status">${siteLabel}</span>` : ""}</div>
+          <div class="dna-line" title="${escapeHtml(hit.motifName)}: ${hit.start}–${hit.end}">${escapeHtml(seq.slice(0, hit.start - 1))}<mark class="dna-hit color-${color}">${escapeHtml(seq.slice(hit.start - 1, hit.end))}</mark>${escapeHtml(seq.slice(hit.end))}</div>
+        </div>`;
+      }).join("");
+      track.innerHTML = `<div aria-hidden="true" style="height:${start * trackRowHeight}px"></div>${bars}<div aria-hidden="true" style="height:${(bestHits.length - end) * trackRowHeight}px"></div>`;
+      track.classList.toggle("has-focus", activeIndex !== null);
+    };
+    const renderHitTable = (force = false) => {
+      const [start, end] = range(tableWrap, tableRowHeight, 420);
+      if (!force && tableRange === `${start}:${end}`) return;
+      tableRange = `${start}:${end}`;
+      const rows = bestHits.slice(start, end).map((hit, offset) => {
+        const index = start + offset;
+        const site = showDistinct ? `<td><span class="dna-hit site-badge color-${(hit.distinctSite.site - 1) % 8}">Site ${hit.distinctSite.site}</span> ${hit.distinctSite.counted ? "counted" : "overlap"}</td>` : "";
+        return `<tr class="hit-row ${index === activeIndex ? "active" : ""}" data-hit-index="${index}">${site}<td>${escapeHtml(hit.motifId)}</td><td>${escapeHtml(hit.motifName)}</td><td class="consensus">${escapeHtml(hit.consensus)}</td><td>${hit.start}–${hit.end}</td><td>${hit.strand}</td><td>${formatScore(hit.score)}</td><td>${formatPValue(hit.pValue)}</td></tr>`;
+      }).join("");
+      const columns = showDistinct ? 8 : 7;
+      tbody.innerHTML = `<tr class="hit-spacer" aria-hidden="true"><td colspan="${columns}" style="height:${start * tableRowHeight}px"></td></tr>${rows}<tr class="hit-spacer" aria-hidden="true"><td colspan="${columns}" style="height:${(bestHits.length - end) * tableRowHeight}px"></td></tr>`;
+    };
+    track.addEventListener("scroll", () => renderTrack());
+    tableWrap.addEventListener("scroll", () => renderHitTable());
+    tbody.addEventListener("click", (event) => {
+      const row = event.target.closest("tr.hit-row");
+      if (!row) return;
+      const index = Number(row.dataset.hitIndex);
+      activeIndex = activeIndex === index ? null : index;
+      if (activeIndex !== null) track.scrollTop = index * trackRowHeight;
+      renderTrack(true);
+      renderHitTable(true);
     });
+    renderTrack();
+    renderHitTable();
   }
 }
 
@@ -102,8 +130,8 @@ function renderResults(result) {
   latestResults = result;
   resultsSection.hidden = false;
   const totalSequences = result.ranked.length;
-  const topRecords = result.ranked.slice(0, 10);
-  if (!topRecords.some((record) => record.index === selectedIndex)) selectedIndex = topRecords[0]?.index ?? null;
+  const records = result.ranked;
+  if (!records.some((record) => record.index === selectedIndex)) selectedIndex = records[0]?.index ?? null;
 
   summaryStrip.innerHTML = `
     <div><strong>${totalSequences}</strong><span>sequences scanned</span></div>
@@ -111,19 +139,24 @@ function renderResults(result) {
     <div><strong>${result.hitCount.toLocaleString()}</strong><span>sites above threshold</span></div>
     <div><strong>${formatThreshold()}</strong><span>p-value threshold</span></div>`;
 
-  sequenceList.innerHTML = topRecords.map((record, position) => `
+  const sequenceScrollTop = sequenceList.scrollTop;
+  const showDistinct = rankSelect.value === "most-distinct";
+  sequenceList.innerHTML = records.map((record, position) => `
     <button class="sequence-item ${record.index === selectedIndex ? "selected" : ""}" type="button" data-sequence-index="${record.index}">
       <span class="rank-number">${String(position + 1).padStart(2, "0")}</span>
       <span class="sequence-item-name">${escapeHtml(record.name)}<small>${record.sequence.length.toLocaleString()} bp</small></span>
-      <span class="sequence-item-score">${record.hits.length}<small>hits</small></span>
+      <span class="sequence-item-score">${showDistinct ? record.distinctSiteCount : record.hits.length}<small>${showDistinct ? "distinct sites" : "hits"}</small></span>
     </button>`).join("");
+  sequenceList.scrollTop = sequenceScrollTop;
   sequenceList.querySelectorAll("[data-sequence-index]").forEach((button) => {
     button.addEventListener("click", () => {
       selectedIndex = Number(button.dataset.sequenceIndex);
-      renderResults(latestResults);
+      sequenceList.querySelector(".selected")?.classList.remove("selected");
+      button.classList.add("selected");
+      renderDetail(records.find((record) => record.index === selectedIndex));
     });
   });
-  renderDetail(topRecords.find((record) => record.index === selectedIndex));
+  renderDetail(records.find((record) => record.index === selectedIndex));
 
   const allHits = result.ranked.flatMap((record) => record.hits.map((hit) => ({ ...hit, sequenceName: record.name })))
     .sort((a, b) => a.sequenceIndex - b.sequenceIndex || a.start - b.start || b.score - a.score);
@@ -216,12 +249,18 @@ scanButton.addEventListener("click", () => {
   });
 });
 
+function updateRankingNote() {
+  distinctRankingNote.hidden = rankSelect.value !== "most-distinct";
+}
+
 rankSelect.addEventListener("change", () => {
+  updateRankingNote();
   if (!latestResults) return;
   latestResults.ranked = rankSequences(latestResults.ranked, rankSelect.value);
   selectedIndex = null;
   renderResults(latestResults);
 });
+updateRankingNote();
 
 document.querySelector("#download-csv").addEventListener("click", makeCsv);
 
@@ -234,6 +273,7 @@ worker.addEventListener("message", ({ data }) => {
     return;
   }
   setError();
+  data.ranked = rankSequences(data.ranked, rankSelect.value);
   renderResults(data);
 });
 
