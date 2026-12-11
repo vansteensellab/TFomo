@@ -64,12 +64,14 @@ TTGACCATGATTACGCCAAGCTTGGTACCGAGCTCG</textarea>
           <select id="rank-by">
             <option value="fewest">Fewest motif hits</option>
             <option value="most">Most motif hits</option>
+            <option value="most-distinct">Most distinct binding sites</option>
             <option value="lowest-total">Lowest total significance (Σ −log10 p)</option>
             <option value="highest-total">Highest total significance (Σ −log10 p)</option>
             <option value="weakest-best">Weakest strongest hit</option>
             <option value="strongest-best">Strongest single hit</option>
           </select>
         </label>
+        <p class="ranking-note" id="distinct-ranking-note" hidden>Strongest hits are counted first. A site counts if at least 80% of its bases are not covered by previously counted sites, on either strand.</p>
         <button class="primary-button" id="scan-button" type="button" disabled>Scan sequences</button>
         <p class="error-message" id="input-error" role="alert" hidden></p>
       </aside>
@@ -83,7 +85,7 @@ TTGACCATGATTACGCCAAGCTTGGTACCGAGCTCG</textarea>
           <div class="summary-strip" id="summary-strip"></div>
           <div class="results-layout">
             <div class="sequence-list-panel">
-              <div class="list-heading"><h3>Top sequences</h3><span>Top 10</span></div>
+              <div class="list-heading"><h3>Ranked sequences</h3></div>
               <div class="sequence-list" id="sequence-list"></div>
             </div>
             <div class="detail-panel" id="sequence-detail" aria-live="polite"></div>
