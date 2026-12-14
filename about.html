@@ -21,23 +21,37 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon.png">
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
     <link rel="stylesheet" href="./styles.css">
+    <script>
+      const TFOMO_VERSION = "0.1.0";
+
+      document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll("[data-version]").forEach(el => {
+          el.textContent = TFOMO_VERSION;
+        });
+      });
+    </script>
   </head>
   <body>
     <div class="app">
       <aside class="sidebar">
+        <div class="sidebar-logo">
+          <img src="img/logo_sidebar.svg" alt="TFomo logo" class="logo-image">
+        </div>
         <div class="brand-header">
-          <div class="brand">
-            <span class="brand-mark" aria-hidden="true">TF</span>
-            <div>
-              <div class="brand-name">TFomo</div>
-            </div>
-          </div>
           <a class="about-button" href="./index.html" title="Back to app">←</a>
         </div>
         <nav class="sidebar-nav">
           <a href="./index.html" class="nav-link">Scan</a>
           <a href="./about.html" class="nav-link active">About</a>
         </nav>
+
+        <footer class="sidebar-footer">
+          <p class="citation-text">If you use TFomo, please cite:</p>
+          <p class="citation-text">Max Trauernicht and Vinícius H. Franceschini-Santos (2026). "TFomo: Interactive Motif Scanning for Sequence Exploration". Zenodo. <a href="https://doi.org/10.5281/zenodo.25059650" target="_blank" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.25059650</a></p>
+          <br>
+          <p class="citation-text">If you use TFomo's FIMO-derived statistics, please cite:</p>
+          <p class="citation-text"> Grant, Bailey &amp; Noble, “FIMO: scanning for occurrences of a given motif,” <em>Bioinformatics</em> (2011). <a href="https://pubmed.ncbi.nlm.nih.gov/21330290/" target="_blank" rel="noopener noreferrer">Read the publication on PubMed</a>.</p>
+        </footer>
       </aside>
 
       <main class="content">

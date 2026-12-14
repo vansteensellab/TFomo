@@ -8,25 +8,49 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
   </script>
+<script>
+  const TFOMO_VERSION = "0.1.0";
 
+  document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll("[data-version]").forEach(el => {
+      el.textContent = TFOMO_VERSION;
+    });
+  });
+</script>
 
-
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TFomo",
+    "applicationCategory": "ScientificApplication",
+    "operatingSystem": "Any (web browser)",
+    "description": "Browser-based scanner for transcription factor binding sites in DNA sequences, with random sequence generation and ranking.",
+    "url": "https://vansteensellab.github.io/TFomo/",
+    "codeRepository": "https://github.com/vansteensellab/TFomo",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Scan DNA for transcription factor binding sites.">
+    <meta name="description" content="Interactive Motif Scanning for Sequence Exploration.">
+    <meta name="keywords" content="transcription factor binding sites, motif scanning, FIMO, TFomo, JASPAR, DNA sequence, gene regulation, synthetic biology, TFBS">
+    <meta name="author" content="Max Trauernicht, Vinícius H. Franceschini-Santos">
+    <meta name="robots" content="index, follow">
+    
     <title>TFomo</title>
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://vansteensellab.github.io/TFomo/">
     <meta property="og:title" content="TFomo">
-    <meta property="og:description" content="Scan DNA for transcription factor binding sites.">
+    <meta property="og:description" content="Interactive Motif Scanning for Sequence Exploration.">
     <meta property="og:image" content="https://vansteensellab.github.io/TFomo/img/social-preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="The TFomo transcription factor face">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TFomo">
-    <meta name="twitter:description" content="Scan DNA for transcription factor binding sites.">
+    <meta name="twitter:description" content="Interactive Motif Scanning for Sequence Exploration.">
     <meta name="twitter:image" content="https://vansteensellab.github.io/TFomo/img/social-preview.png">
     <meta name="twitter:image:alt" content="The TFomo transcription factor face">
     <link rel="icon" type="image/png" sizes="32x32" href="./img/favicon.png">
@@ -38,10 +62,12 @@
   <body>
     <div class="app">
       <aside class="sidebar">
+        <div class="sidebar-logo">
+          <img src="img/logo_sidebar.svg" alt="TFomo logo" class="logo-image">
+        </div>
         <div class="brand-header">
           <div class="brand">
             <div>
-              <div class="brand-name">TFomo (v0.0.2)</div>
               <div class="motif-badge"><span class="status-dot"></span><span id="motif-status">Loading motifs…</span></div>
             </div>
           </div>
@@ -89,6 +115,14 @@ TTGACCATGATTACGCCAAGCTTGGTACCGAGCTCG</textarea>
         <p class="ranking-note" id="distinct-ranking-note" hidden>Strongest hits are counted first. A site counts if at least 80% of its bases are not covered by previously counted sites, on either strand.</p>
         <button class="primary-button" id="scan-button" type="button" disabled>Scan sequences</button>
         <p class="error-message" id="input-error" role="alert" hidden></p>
+
+        <footer class="sidebar-footer">
+          <p class="citation-text">If you use TFomo, please cite:</p>
+          <p class="citation-text">Max Trauernicht and Vinícius H. Franceschini-Santos (2026). "TFomo: Interactive Motif Scanning for Sequence Exploration". Zenodo. <a href="https://doi.org/10.5281/zenodo.25059650" target="_blank" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.25059650</a></p>
+          <br>
+          <p class="citation-text">If you use TFomo's FIMO-derived statistics, please cite:</p>
+          <p class="citation-text"> Grant, Bailey &amp; Noble, “FIMO: scanning for occurrences of a given motif,” <em>Bioinformatics</em> (2011). <a href="https://pubmed.ncbi.nlm.nih.gov/21330290/" target="_blank" rel="noopener noreferrer">Read the publication on PubMed</a>.</p>
+        </footer>
       </aside>
 
       <main class="content">
