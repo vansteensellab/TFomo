@@ -1,4 +1,5 @@
-# TFomo
+<img width="1236" height="462" alt="logo2" src="https://github.com/user-attachments/assets/197fed37-71e1-40d2-83ae-c97a9c1e2671" />
+
 
 TFomo helps you explore transcription factor binding sites (TFBS) in DNA. It scans sequences against a motif collection to find candidate transcription factors that may bind, then makes it easy to compare sequences by their predicted motif hits. It is designed for quick, private exploration: sequence input stays in your browser, and scanning runs in a Web Worker so the page remains responsive.
 
