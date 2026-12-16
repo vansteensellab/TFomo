@@ -67,11 +67,11 @@
           </ol>
 
           <h2>How it works</h2>
-          <p>TFomo scans against the JASPAR non-redundant vertebrate motif collection (2026 release). Matches are calculated using FIMO 5.1 scoring, with both DNA strands scanned. You can set a p-value threshold and rank sequences by hit count, summed significance, or their strongest hit. Learn more about the <a href="https://jaspar.elixir.no/downloads/" target="_blank" rel="noopener noreferrer">JASPAR motif collection</a> and <a href="https://meme-suite.org/meme/doc/fimo.html" target="_blank" rel="noopener noreferrer">FIMO</a>.</p>
+          <p>TFomo scans against the JASPAR non-redundant vertebrate motif collection (2026 release). Matches are calculated using FIMO 5.1 scoring, with both DNA strands scanned. You can set a p-value threshold and rank sequences by hit count, fewest or most distinct binding sites, summed significance, or their strongest hit. Learn more about the <a href="https://jaspar.elixir.no/downloads/" target="_blank" rel="noopener noreferrer">JASPAR motif collection</a> and <a href="https://meme-suite.org/meme/doc/fimo.html" target="_blank" rel="noopener noreferrer">FIMO</a>.</p>
 
           <h2>Interpreting results</h2>
           <p>TFBS matches are computational predictions, not proof that a transcription factor binds in a cell. Biological context, chromatin accessibility, motif redundancy, and other factors affect binding. P-values are not corrected for multiple testing, and TFomo does not calculate q-values. Treat results as a starting point and validate important findings experimentally.</p>
-          <p>When ranking by distinct binding sites, TFomo considers the strongest hits first and counts a hit only if at least 80% of its bases are not covered by previously counted sites on either strand. This measures distinct locations rather than different transcription factors; all hits remain available to inspect and export.</p>
+          <p>When ranking by distinct binding sites, TFomo considers the strongest hits first. A hit shares a site with a previously counted hit if their overlap covers at least 75% of each hit, on either strand; otherwise it counts as a new site. Total significance sums −log10 p only for these counted hits. This measures distinct locations rather than different transcription factors; all hits remain available to inspect and export.</p>
 
           <h2>Citation</h2>
           <p>Max Trauernicht and Vinícius H. Franceschini-Santos (2026). “TFomo: Interactive Motif Scanning for Sequence Exploration”. Zenodo. Available at: <a href="https://doi.org/10.5281/zenodo.25059650" target="_blank" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.25059650</a>.</p>
