@@ -49,16 +49,24 @@ function formatScore(score) {
   return score.toFixed(2);
 }
 
+function isDistinctRanking() {
+  return rankSelect.value === "fewest-distinct" || rankSelect.value === "most-distinct";
+}
+
+function showsDistinctSites() {
+  return isDistinctRanking() || rankSelect.value === "lowest-total" || rankSelect.value === "highest-total";
+}
+
 function renderDetail(record) {
   if (!record) {
     sequenceDetail.innerHTML = '<div class="empty-detail"><span>↙</span><p>Select a sequence to inspect its highest-scoring motif hits.</p></div>';
     return;
   }
   const bestHits = [...record.hits].sort((a, b) => a.pValue - b.pValue || b.score - a.score);
-  const showDistinct = rankSelect.value === "most-distinct";
+  const showDistinct = showsDistinctSites();
   sequenceDetail.innerHTML = `
     <div class="detail-title"><div><h3>${escapeHtml(record.name)}</h3></div><span class="hit-pill">${record.hits.length} hits</span></div>
-    ${showDistinct && bestHits.length ? '<p class="site-legend">Same site number and color = overlapping hits. “Counted” marks the representative. Colors repeat after eight sites.</p>' : ""}
+    ${showDistinct && bestHits.length ? '<p class="site-legend">Same site number and color = hits overlapping the counted representative by at least 75% of each hit. Colors repeat after eight sites.</p>' : ""}
     ${bestHits.length ? `<div class="track" role="region" aria-label="Motif hit locations along the sequence" tabindex="0"></div>
     <div class="top-hit-table"><div class="list-heading"><h4>Top motif hits</h4><span>By p-value</span></div>
     <div class="table-wrap" role="region" aria-label="Motif hits" tabindex="0"><table><thead><tr>${showDistinct ? "<th>Site</th>" : ""}<th>Motif ID</th><th>TF</th><th>Consensus</th><th>Position</th><th>Strand</th><th>Score</th><th>p-value</th></tr></thead><tbody></tbody></table></div></div>`
@@ -140,7 +148,7 @@ function renderResults(result) {
     <div><strong>${formatThreshold()}</strong><span>p-value threshold</span></div>`;
 
   const sequenceScrollTop = sequenceList.scrollTop;
-  const showDistinct = rankSelect.value === "most-distinct";
+  const showDistinct = isDistinctRanking();
   sequenceList.innerHTML = records.map((record, position) => `
     <button class="sequence-item ${record.index === selectedIndex ? "selected" : ""}" type="button" data-sequence-index="${record.index}">
       <span class="rank-number">${String(position + 1).padStart(2, "0")}</span>
@@ -250,7 +258,7 @@ scanButton.addEventListener("click", () => {
 });
 
 function updateRankingNote() {
-  distinctRankingNote.hidden = rankSelect.value !== "most-distinct";
+  distinctRankingNote.hidden = !showsDistinctSites();
 }
 
 rankSelect.addEventListener("change", () => {

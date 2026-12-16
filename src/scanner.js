@@ -107,16 +107,30 @@ export function groupDistinctSites(hits, sequenceLength) {
   const orderedHits = hits.map((hit, index) => ({ hit, index })).sort((a, b) =>
     a.hit.pValue - b.hit.pValue || b.hit.score - a.hit.score || a.hit.start - b.hit.start ||
     a.hit.end - b.hit.end || a.hit.motifId.localeCompare(b.hit.motifId) || a.hit.strand.localeCompare(b.hit.strand));
+  const representatives = [];
   let count = 0;
   for (const { hit, index } of orderedHits) {
     const width = hit.end - hit.start + 1;
-    let overlap = 0;
+    const candidates = new Set();
     for (let position = hit.start - 1; position < hit.end; position += 1) {
-      overlap += Number(covered[position] !== 0);
-      if (overlap * 5 > width) break;
+      if (covered[position]) candidates.add(covered[position]);
+      for (const site of additionalSites.get(position) ?? []) candidates.add(site);
     }
-    if (overlap * 5 <= width) {
+    let site = 0;
+    let largestOverlap = 0;
+    for (const candidate of candidates) {
+      const representative = representatives[candidate - 1];
+      const overlap = Math.min(hit.end, representative.end) - Math.max(hit.start, representative.start) + 1;
+      const representativeWidth = representative.end - representative.start + 1;
+      if (overlap * 4 < width * 3 || overlap * 4 < representativeWidth * 3) continue;
+      if (overlap > largestOverlap || (overlap === largestOverlap && candidate < site)) {
+        site = candidate;
+        largestOverlap = overlap;
+      }
+    }
+    if (!site) {
       count += 1;
+      representatives.push(hit);
       groups[index] = { site: count, counted: true };
       for (let position = hit.start - 1; position < hit.end; position += 1) {
         if (!covered[position]) covered[position] = count;
@@ -126,21 +140,6 @@ export function groupDistinctSites(hits, sequenceLength) {
         }
       }
     } else {
-      const overlaps = new Map();
-      for (let position = hit.start - 1; position < hit.end; position += 1) {
-        if (!covered[position]) continue;
-        for (const site of [covered[position], ...(additionalSites.get(position) ?? [])]) {
-          overlaps.set(site, (overlaps.get(site) ?? 0) + 1);
-        }
-      }
-      let site = 0;
-      let largestOverlap = 0;
-      for (const [candidate, length] of overlaps) {
-        if (length > largestOverlap || (length === largestOverlap && candidate < site)) {
-          site = candidate;
-          largestOverlap = length;
-        }
-      }
       groups[index] = { site, counted: false };
     }
   }
@@ -222,7 +221,7 @@ export function scanSequences(records, collection, pThreshold = DEFAULT_P_VALUE_
     record.hits.forEach((hit, index) => { hit.distinctSite = distinctSites.groups[index]; });
     for (const hit of record.hits) {
       const significance = -Math.log10(hit.pValue);
-      record.totalSignificance += significance;
+      if (hit.distinctSite.counted) record.totalSignificance += significance;
       if (significance > record.bestSignificance) record.bestSignificance = significance;
     }
   }
@@ -232,6 +231,7 @@ export function scanSequences(records, collection, pThreshold = DEFAULT_P_VALUE_
 export const RANKING_CRITERIA = {
   fewest: (a, b) => a.hits.length - b.hits.length,
   most: (a, b) => b.hits.length - a.hits.length,
+  "fewest-distinct": (a, b) => a.distinctSiteCount - b.distinctSiteCount,
   "most-distinct": (a, b) => b.distinctSiteCount - a.distinctSiteCount,
   "lowest-total": (a, b) => a.totalSignificance - b.totalSignificance,
   "highest-total": (a, b) => b.totalSignificance - a.totalSignificance,

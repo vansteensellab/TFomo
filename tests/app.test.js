@@ -74,6 +74,10 @@ test("renders all ranked sequences and scrolls through linked motif hits", async
   get("#rank-by").listeners.change();
   assert.match(get("#sequence-list").innerHTML, /data-sequence-index="11"[\s\S]*?2<small>distinct sites<\/small>/);
   assert.equal(get("#distinct-ranking-note").hidden, false);
+  get("#rank-by").value = "fewest-distinct";
+  get("#rank-by").listeners.change();
+  assert.match(get("#sequence-list").innerHTML, /data-sequence-index="1"[\s\S]*?0<small>distinct sites<\/small>/);
+  assert.equal(get("#distinct-ranking-note").hidden, false);
   get("#rank-by").value = "most";
   get("#rank-by").listeners.change();
   assert.match(get("#sequence-list").innerHTML, /120<small>hits<\/small>/);
@@ -95,6 +99,24 @@ test("renders all ranked sequences and scrolls through linked motif hits", async
   assert.match(tbody.innerHTML, /color-0">Site 1<\/span> counted/);
   assert.match(tbody.innerHTML, /color-0">Site 1<\/span> overlap/);
   assert.match(tbody.innerHTML, /colspan="8"/);
+  get("#rank-by").value = "fewest-distinct";
+  get("#rank-by").listeners.change();
+  assert.equal(get("#distinct-ranking-note").hidden, false);
+  assert.match(get("#sequence-list").innerHTML, /2<small>distinct sites<\/small>/);
+  assert.match(track.innerHTML, /Site 1 \(counted\)[\s\S]*?dna-hit color-0/);
+  assert.match(tbody.innerHTML, /color-0">Site 1<\/span> overlap/);
+  assert.match(tbody.innerHTML, /colspan="8"/);
+  for (const criterion of ["lowest-total", "highest-total"]) {
+    get("#rank-by").value = criterion;
+    get("#rank-by").listeners.change();
+    assert.equal(get("#distinct-ranking-note").hidden, false);
+    assert.match(get("#sequence-list").innerHTML, /3<small>hits<\/small>/);
+    assert.match(track.innerHTML, /Site 1 \(counted\)[\s\S]*?dna-hit color-0/);
+    assert.match(track.innerHTML, /Site 1 \(overlap\)[\s\S]*?dna-hit color-0/);
+    assert.match(track.innerHTML, /Site 2 \(counted\)[\s\S]*?dna-hit color-1/);
+    assert.match(tbody.innerHTML, /color-0">Site 1<\/span> overlap/);
+    assert.match(tbody.innerHTML, /colspan="8"/);
+  }
   get("#rank-by").value = "most";
   get("#rank-by").listeners.change();
   assert.doesNotMatch(track.innerHTML, /site-status/);

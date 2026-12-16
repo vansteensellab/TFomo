@@ -105,6 +105,7 @@ TTGACCATGATTACGCCAAGCTTGGTACCGAGCTCG</textarea>
           <select id="rank-by">
             <option value="fewest">Fewest motif hits</option>
             <option value="most">Most motif hits</option>
+            <option value="fewest-distinct">Fewest distinct binding sites</option>
             <option value="most-distinct">Most distinct binding sites</option>
             <option value="lowest-total">Lowest total significance (Σ −log10 p)</option>
             <option value="highest-total">Highest total significance (Σ −log10 p)</option>
@@ -112,7 +113,7 @@ TTGACCATGATTACGCCAAGCTTGGTACCGAGCTCG</textarea>
             <option value="strongest-best">Strongest single hit</option>
           </select>
         </label>
-        <p class="ranking-note" id="distinct-ranking-note" hidden>Strongest hits are counted first. A site counts if at least 80% of its bases are not covered by previously counted sites, on either strand.</p>
+        <p class="ranking-note" id="distinct-ranking-note" hidden>Strongest hits are counted first. A hit shares a site with a previously counted hit if their overlap covers at least 75% of each hit, on either strand. Total significance sums only counted hits.</p>
         <button class="primary-button" id="scan-button" type="button" disabled>Scan sequences</button>
         <p class="error-message" id="input-error" role="alert" hidden></p>
 
