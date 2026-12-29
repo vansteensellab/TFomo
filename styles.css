@@ -265,3 +265,20 @@ tr.hit-row { cursor: pointer; }
 .hit-spacer td { padding: 0; border: 0; }
 tr.hit-row.active,
 tr.hit-row.active:hover { background: var(--blue-soft); }
+/* Intro (empty state) */
+.empty-state { height: auto; min-height: 100%; }
+.intro { width: 100%; max-width: 620px; text-align: left; color: var(--text); }
+.intro h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.intro .intro-lead { margin: 0 0 28px; font-size: 17px; line-height: 1.5; color: #555; }
+.intro-demo { margin: 0 0 28px; }
+.intro-demo ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.intro-demo li { display: grid; grid-template-columns: 88px 1fr 48px; align-items: center; gap: 14px; height: 48px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.intro-demo li b { text-align: right; font-weight: 600; }
+.intro-dna { position: relative; height: 4px; background: var(--line); border-radius: 2px; }
+.intro-dna i { position: absolute; top: -4px; height: 12px; border-radius: 3px; background: var(--blue); }
+.intro-dna i:nth-child(2) { background: var(--orange); }
+.intro-dna i:nth-child(3) { background: var(--grape); }
+.intro-dna i:nth-child(4) { background: var(--lime); }
+.intro-demo figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.intro .intro-next { font-size: 14px; line-height: 1.6; color: #555; }
+@media (max-width: 800px) { .intro h1 { font-size: 24px; } }
