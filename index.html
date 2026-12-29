@@ -39,7 +39,8 @@
     <meta name="author" content="Max Trauernicht, Vinícius H. Franceschini-Santos">
     <meta name="robots" content="index, follow">
     
-    <title>TFomo</title>
+    <title>TFomo: interactive motif scanning for sequence exploration.</title>
+    <meta name="description" content="Explore custom or random DNA sequences for transcription factor binding sites and rank them by several criteria, including fewest predicted hits.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://vansteensellab.github.io/TFomo/">
     <meta property="og:title" content="TFomo">
@@ -59,6 +60,7 @@
     <script type="module" src="./src/app.js"></script>
     <script type="module" src="./src/seed-generator.js"></script>
     <meta name="google-site-verification" content="R2am9SzDeB2VnVSDAwLW_Qf__Jl5kgCeaWftESv05l0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
   </head>
   <body>
     <div class="app">
@@ -72,7 +74,9 @@
               <div class="motif-badge"><span class="status-dot"></span><span id="motif-status">Loading motifs…</span></div>
             </div>
           </div>
-          <a class="about-button" href="./about.html" title="About">ℹ</a>
+          <a class="about-button" href="./about.html" title="About"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-info" viewBox="0 0 16 16">
+  <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+</svg></a>
         </div>
 
         <h2 class="group-title">Sequences</h2>
@@ -154,8 +158,34 @@ TTGACCATGATTACGCCAAGCTTGGTACCGAGCTCG</textarea>
         </section>
 
         <div class="empty-state">
-          <img src="img/logo2.svg" alt="TFomo logo" class="center-logo" height="20%">
-        </div>
+          <div class="card mb-3 text-left" style="max-width: 50rem;">
+            <img class="card-img-top" src="img/logo2.svg" alt="TFomo logo">
+            <div class="card-body">
+              <p>TFomo helps you explore potential transcription factor binding sites (TFBSs) in DNA. Scan sequences against a collection of transcription factor motifs, review predicted matches, and compare sequences by their motif hits. Your sequence input stays in your browser, and scanning runs in a Web Worker to keep the page responsive.</p>
+              <br>
+              <h4>What you can do</h4>
+              <ol>
+                <li><strong>Scan DNA sequences.</strong> Paste or upload FASTA records or a raw DNA sequence to find candidate TFBSs. Explore predicted hits by sequence and export results as CSV.</li>
+                <li><strong>Generate and compare random sequences.</strong> Choose a sequence length and GC content, then rank generated sequences by predicted TFBS abundance. This can help you find candidate control sequences or sequences with a desired binding-site density.</li>
+              </ol>
+          <!-- <p class="card-text"><small class="text-muted">Last updated 3 mins ago</small></p> -->
+            </div>
+          </div>
+        </div>  
+
+
+  <!-- <div class="card">
+  <div class="card-body">
+  <img  height="20%">
+  <hr>
+    <h1>Rank DNA sequences by transcription factor binding sites</h1>
+    <p>Find predicted TFBSs in custom or random sequences.</p>
+        <h2>1. Add sequences</h2>
+        <p>Paste or upload your own, or generate random ones by length and GC content.</p>
+        <h2>2. Scan and rank</h2>
+        <p>Sort by fewest or most hits, distinct sites, total significance or strongest hit.</p>
+  </div>
+  </div> -->
       </main>
     </div>
   </body>
